@@ -7,6 +7,15 @@
  */
 
 import { createSignal, onCleanup, Show, Switch, Match, For } from "solid-js";
+import frame1Img from "./img/framephotobooth1.png";
+import frame2Img from "./img/framephotobooth2.png";
+import frame3Img from "./img/framephotobooth3.png";
+
+const FRAMES = [
+  { id: 'frame1', name: 'Frame 1', src: frame1Img },
+  { id: 'frame2', name: 'Frame 2', src: frame2Img },
+  { id: 'frame3', name: 'Frame 3', src: frame3Img },
+];
 
 const COUNTDOWN_START = 5;
 const FLASH_DURATION_MS = 900;
@@ -21,7 +30,7 @@ const fontSnap = { "font-family": "'DM Sans', sans-serif" };
 export default function Photobooth() {
   // ---- App state machine -----------------------------------------------
   const [view, setView] = createSignal("home"); // 'home' | 'frame-selection' | 'counting' | 'reviewing'
-  const [frame, setFrame] = createSignal("classic-white");
+  const [frame, setFrame] = createSignal("frame1");
   const [count, setCount] = createSignal(COUNTDOWN_START);
   const [flash, setFlash] = createSignal(false);
   const [toast, setToast] = createSignal(false);
@@ -132,53 +141,6 @@ export default function Photobooth() {
         }
 
         /* Frame Styles */
-        .frame-preview {
-            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-            overflow: hidden;
-        }
-        
-        .frame-classic-white {
-            padding: 12px 0;
-            padding-bottom: 36px;
-            background: #ffffff;
-            box-shadow: inset 0 0 0 1px rgba(0,0,0,0.1);
-        }
-        
-        .frame-modern-black {
-            padding: 16px 0;
-            padding-bottom: 48px;
-            background: #000000;
-            border-radius: 8px;
-        }
-        
-        .frame-film-strip {
-            padding: 24px 8px;
-            background: #1a1a1a;
-            position: relative;
-        }
-        .frame-film-strip::before, .frame-film-strip::after {
-            content: '';
-            position: absolute;
-            top: 0;
-            bottom: 0;
-            width: 8px;
-            background-image: radial-gradient(circle at center, transparent 2px, #1a1a1a 2.5px);
-            background-size: 100% 16px;
-            background-position: 0 8px;
-            background-color: white; /* Perforation color */
-        }
-        .frame-film-strip::before { left: 0; }
-        .frame-film-strip::after { right: 0; }
-
-        .frame-neon-glow {
-            padding: 16px 0;
-            padding-bottom: 40px;
-            background: #000;
-            border: 4px solid #a078ff;
-            box-shadow: 0 0 20px rgba(160, 120, 255, 0.6), inset 0 0 20px rgba(160, 120, 255, 0.4);
-            border-radius: 16px;
-        }
-
         .active-frame-thumb {
             border-color: #d0bcff !important;
             box-shadow: 0 0 0 2px #d0bcff, 0 0 20px rgba(208, 188, 255, 0.3) !important;
@@ -310,13 +272,6 @@ function HomeView(props) {
 /* -------------------------------------------------------------------------- */
 
 function FrameSelectionView(props) {
-  const frames = [
-    { id: 'classic-white', name: 'Classic' },
-    { id: 'modern-black', name: 'Modern' },
-    { id: 'film-strip', name: 'Film' },
-    { id: 'neon-glow', name: 'Neon' },
-  ];
-
   return (
     <div class="animate-slide-up-fade flex flex-1 max-h-full min-h-0 w-full max-w-5xl flex-col pt-2 sm:pt-4">
       {/* Top Action Bar */}
@@ -344,15 +299,20 @@ function FrameSelectionView(props) {
 
       {/* Central Preview Area */}
       <div class="z-10 flex min-h-0 flex-1 items-center justify-center overflow-hidden p-4 sm:p-6">
-        <div class={`frame-preview frame-${props.selectedFrame} flex flex-col gap-2 h-full max-h-[40vh] sm:max-h-[50vh] shrink-0 transform shadow-[0_20px_60px_rgba(0,0,0,0.8)] transition-all duration-500 hover:scale-[1.02]`} style="aspect-ratio: 2/7">
-          <div class="flex-1 w-full min-w-0 min-h-0 overflow-hidden bg-[#2a2a2a] shadow-inner border-y border-white/10">
-            <img src="https://placehold.co/400x600/2a2a2a/d0bcff?text=1" alt="Preview 1" class="h-full w-full object-cover" />
-          </div>
-          <div class="flex-1 w-full min-w-0 min-h-0 overflow-hidden bg-[#2a2a2a] shadow-inner border-y border-white/10">
-            <img src="https://placehold.co/400x600/2a2a2a/d0bcff?text=2" alt="Preview 2" class="h-full w-full object-cover" />
-          </div>
-          <div class="flex-1 w-full min-w-0 min-h-0 overflow-hidden bg-[#2a2a2a] shadow-inner border-y border-white/10">
-            <img src="https://placehold.co/400x600/2a2a2a/d0bcff?text=3" alt="Preview 3" class="h-full w-full object-cover" />
+        <div class="relative h-full max-h-[40vh] sm:max-h-[50vh] shrink-0 transform shadow-[0_20px_60px_rgba(0,0,0,0.8)] transition-all duration-500 hover:scale-[1.02]" style="aspect-ratio: 297/420;">
+          
+          <img src={FRAMES.find(f => f.id === props.selectedFrame)?.src} class="relative z-10 h-full w-full object-fill pointer-events-none drop-shadow-2xl" />
+          
+          <div class="absolute inset-0 z-0 flex flex-col" style="padding: 10% 8% 18% 8%; gap: 2%;">
+            <div class="flex-1 w-full min-w-0 min-h-0 overflow-hidden bg-[#2a2a2a] shadow-inner">
+              <img src="https://placehold.co/400x600/2a2a2a/d0bcff?text=1" alt="Preview 1" class="h-full w-full object-cover" />
+            </div>
+            <div class="flex-1 w-full min-w-0 min-h-0 overflow-hidden bg-[#2a2a2a] shadow-inner">
+              <img src="https://placehold.co/400x600/2a2a2a/d0bcff?text=2" alt="Preview 2" class="h-full w-full object-cover" />
+            </div>
+            <div class="flex-1 w-full min-w-0 min-h-0 overflow-hidden bg-[#2a2a2a] shadow-inner">
+              <img src="https://placehold.co/400x600/2a2a2a/d0bcff?text=3" alt="Preview 3" class="h-full w-full object-cover" />
+            </div>
           </div>
         </div>
       </div>
@@ -362,34 +322,31 @@ function FrameSelectionView(props) {
         <div class="mb-4 px-2 text-xs font-semibold uppercase tracking-[0.1em] text-[#cbc3d7]">
           Available Styles
         </div>
-        <div class="flex gap-6 overflow-x-auto pb-4 pt-4 px-2 snap-x hide-scrollbar" style="scrollbar-width: none; -ms-overflow-style: none;">
-          <For each={frames}>
+        <div class="flex gap-6 overflow-x-auto pb-4 pt-4 px-2 snap-x hide-scrollbar justify-center w-full" style="scrollbar-width: none; -ms-overflow-style: none;">
+          <For each={FRAMES}>
             {(frame) => (
               <button
                 type="button"
                 onClick={() => props.onSelectFrame(frame.id)}
-                class="group flex w-32 shrink-0 snap-center flex-col items-center gap-3"
+                class="group flex w-32 shrink-0 snap-center flex-col items-center gap-3 outline-none"
               >
                 <div
-                  class={`h-32 w-24 rounded-xl border border-white/10 bg-[#1a1a1a]/60 p-2 transition-all group-hover:scale-105 ${
-                    props.selectedFrame === frame.id ? 'active-frame-thumb' : ''
-                  }`}
+                  class={`relative flex h-32 items-center justify-center rounded-xl border bg-[#1a1a1a]/80 p-2 transition-all duration-500 ease-out 
+                    ${
+                      props.selectedFrame === frame.id 
+                        ? 'border-[#d0bcff] shadow-[0_0_20px_rgba(208,188,255,0.4)] scale-110 -translate-y-2' 
+                        : 'border-white/10 group-hover:scale-105 group-hover:-translate-y-1 group-hover:border-white/30 group-hover:shadow-[0_10px_20px_rgba(0,0,0,0.5)]'
+                    }`}
+                  style="aspect-ratio: 297/420;"
                 >
-                  <div class="flex h-full w-full items-center justify-center rounded-md overflow-hidden">
-                    <div class={`h-full w-full relative flex items-center justify-center ${
-                        frame.id === 'classic-white' ? 'bg-white shadow-inner py-2' :
-                        frame.id === 'modern-black' ? 'bg-black border border-white/10 py-2' :
-                        frame.id === 'neon-glow' ? 'bg-black border-2 border-[#d0bcff] py-2' :
-                        'bg-[#1a1a1a] py-2 px-1 border border-white/10'
-                    }`}>
-                        <div class="h-full w-full bg-[#353535] rounded-sm"></div>
-                    </div>
+                  <div class="relative z-10 flex h-full w-full items-center justify-center rounded-md overflow-hidden bg-black/40 shadow-inner">
+                    <img src={frame.src} alt={frame.name} class={`h-full w-full object-contain transition-transform duration-500 ${props.selectedFrame === frame.id ? 'scale-105' : 'group-hover:scale-105'}`} />
                   </div>
                 </div>
                 <span
-                  class={`text-xs font-semibold uppercase tracking-[0.1em] transition-colors ${
+                  class={`text-xs font-semibold uppercase tracking-[0.1em] transition-all duration-300 ${
                     props.selectedFrame === frame.id
-                      ? 'text-[#d0bcff]'
+                      ? 'text-[#d0bcff] scale-110 drop-shadow-[0_0_8px_rgba(208,188,255,0.8)]'
                       : 'text-[#cbc3d7] group-hover:text-white'
                   }`}
                 >
@@ -407,7 +364,7 @@ function FrameSelectionView(props) {
 function CaptureView(props) {
   return (
     <div class="flex flex-1 min-h-0 w-full max-w-4xl flex-col items-center justify-center p-4">
-      <div class={`frame-preview frame-${props.frame} relative h-full max-w-full max-h-[70vh] shrink-0 overflow-hidden rounded-[24px] border border-white/5 bg-gradient-to-br from-[#20201f] to-[#0e0e0e] shadow-[0_20px_40px_rgba(0,0,0,0.6)]`} style="aspect-ratio: 4/5">
+      <div class={`relative h-full w-full max-w-sm max-h-[70vh] shrink-0 overflow-hidden rounded-[24px] border border-white/5 bg-gradient-to-br from-[#20201f] to-[#0e0e0e] shadow-[0_20px_40px_rgba(0,0,0,0.6)]`} style="aspect-ratio: 297/420;">
         {/* CAMERA PLACEHOLDER — swap for a <video> feed when wiring up getUserMedia */}
         <div class="absolute inset-0 flex items-center justify-center">
           <span class="material-symbols-outlined text-[96px] text-white/10">videocam</span>
@@ -465,15 +422,19 @@ function CaptureView(props) {
 function ReviewView(props) {
   return (
     <div class="flex-1 animate-slide-up-fade flex w-full max-w-4xl flex-col items-center justify-center gap-6 p-4">
-      <div class={`frame-preview frame-${props.frame} flex flex-col gap-2 h-full max-h-[50vh] sm:max-h-[60vh] shrink-0 transform shadow-[0_20px_60px_rgba(0,0,0,0.6)] backdrop-blur-2xl`} style="aspect-ratio: 2/7">
-          <div class="flex-1 w-full min-w-0 min-h-0 overflow-hidden bg-[#2a2a2a] shadow-inner border-y border-white/10">
-            <img src="https://placehold.co/400x600/2a2a2a/d0bcff?text=Photo+1" alt="Captured shot 1" class="animate-photo-reveal h-full w-full object-cover" style="animation-delay: 0s" />
-          </div>
-          <div class="flex-1 w-full min-w-0 min-h-0 overflow-hidden bg-[#2a2a2a] shadow-inner border-y border-white/10">
-            <img src="https://placehold.co/400x600/2a2a2a/d0bcff?text=Photo+2" alt="Captured shot 2" class="animate-photo-reveal h-full w-full object-cover" style="animation-delay: 0.2s" />
-          </div>
-          <div class="flex-1 w-full min-w-0 min-h-0 overflow-hidden bg-[#2a2a2a] shadow-inner border-y border-white/10">
-            <img src="https://placehold.co/400x600/2a2a2a/d0bcff?text=Photo+3" alt="Captured shot 3" class="animate-photo-reveal h-full w-full object-cover" style="animation-delay: 0.4s" />
+      <div class="relative h-full max-h-[50vh] sm:max-h-[60vh] shrink-0 transform shadow-[0_20px_60px_rgba(0,0,0,0.6)] backdrop-blur-2xl" style="aspect-ratio: 297/420;">
+          <img src={FRAMES.find(f => f.id === props.frame)?.src} class="relative z-10 h-full w-full object-fill pointer-events-none drop-shadow-2xl" />
+          
+          <div class="absolute inset-0 z-0 flex flex-col" style="padding: 10% 8% 18% 8%; gap: 2%;">
+            <div class="flex-1 w-full min-w-0 min-h-0 overflow-hidden bg-[#2a2a2a] shadow-inner">
+              <img src="https://placehold.co/400x600/2a2a2a/d0bcff?text=Photo+1" alt="Captured shot 1" class="animate-photo-reveal h-full w-full object-cover" style="animation-delay: 0s" />
+            </div>
+            <div class="flex-1 w-full min-w-0 min-h-0 overflow-hidden bg-[#2a2a2a] shadow-inner">
+              <img src="https://placehold.co/400x600/2a2a2a/d0bcff?text=Photo+2" alt="Captured shot 2" class="animate-photo-reveal h-full w-full object-cover" style="animation-delay: 0.2s" />
+            </div>
+            <div class="flex-1 w-full min-w-0 min-h-0 overflow-hidden bg-[#2a2a2a] shadow-inner">
+              <img src="https://placehold.co/400x600/2a2a2a/d0bcff?text=Photo+3" alt="Captured shot 3" class="animate-photo-reveal h-full w-full object-cover" style="animation-delay: 0.4s" />
+            </div>
           </div>
       </div>
 
